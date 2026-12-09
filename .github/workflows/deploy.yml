@@ -108,6 +108,13 @@ jobs:
             html = File.read("_site/publications/index.html")
             abort "Snapshot date missing from publications page" unless html.include?(%(<time datetime="#{date}">))
             abort "Scholar profile link missing from snapshot" unless html.match?(%r{class="citation-snapshot".*?https://scholar\.google\.com/citations\?user=}m)
+            badges = html.scan(%r{<a\b[^>]*citation_for_view=([^"\s&]+)[^>]*>(.*?)</a>}m).to_h
+            abort "Unexpected number of Scholar badges" unless badges.size == papers.size
+            papers.each do |id, paper|
+              badge = badges[id]
+              expected = %Q(alt="#{paper.fetch("citations")} Google Scholar citations")
+              abort "Missing or incorrect Scholar badge for #{id}" unless badge && badge.include?(expected)
+            end
           '
       - name: Purge unused CSS 🧹
         run: |
