@@ -1,0 +1,33 @@
+name: Scholar live validation (PR only)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  fetch:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/google-scholar-citation-updater'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-citations.txt
+      - name: Fetch real citation data without publishing
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          mv _data/citations.yml "$RUNNER_TEMP/original-citations.yml"
+          timeout 90 python bin/update_scholar_citations.py
+          python - <<'PY'
+          import yaml
+          with open("_data/citations.yml") as f:
+              data = yaml.safe_load(f)
+          assert isinstance(data["papers"], dict) and data["papers"]
+          assert all(isinstance(p["citations"], int) and p["citations"] >= 0 for p in data["papers"].values())
+          print(f"Verified {len(data['papers'])} publications.")
+          PY
