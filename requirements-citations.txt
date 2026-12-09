@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+scholarly==1.7.11
+# scholarly 1.x imports BibDatabase from the bibtexparser 1.x API.
+bibtexparser==1.4.4
