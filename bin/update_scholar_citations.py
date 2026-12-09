@@ -2,6 +2,7 @@
 
 import os
 import sys
+import tempfile
 import yaml
 from datetime import datetime
 from scholarly import scholarly
@@ -41,24 +42,26 @@ def get_scholar_citations() -> None:
     print(f"Fetching citations for Google Scholar ID: {SCHOLAR_USER_ID}")
     today = datetime.now().strftime("%Y-%m-%d")
 
-    # Check if the output file was already updated today
+    # A missing or invalid cache should not prevent a fresh fetch.
+    existing_data = {}
     if os.path.exists(OUTPUT_FILE):
         try:
             with open(OUTPUT_FILE, "r") as f:
-                existing_data = yaml.safe_load(f)
+                cached = yaml.safe_load(f)
+            if isinstance(cached, dict):
+                existing_data = cached
+            metadata = existing_data.get("metadata")
+            papers = existing_data.get("papers")
             if (
-                existing_data
-                and "metadata" in existing_data
-                and "last_updated" in existing_data["metadata"]
+                isinstance(metadata, dict)
+                and isinstance(papers, dict)
+                and papers
+                and metadata.get("last_updated") == today
             ):
-                print(f"Last updated on: {existing_data['metadata']['last_updated']}")
-                if existing_data["metadata"]["last_updated"] == today:
-                    print("Citations data is already up-to-date. Skipping fetch.")
-                    return
-        except Exception as e:
-            print(
-                f"Warning: Could not read existing citation data from {OUTPUT_FILE}: {e}. The file may be missing or corrupted."
-            )
+                print("Citations data is already up-to-date. Skipping fetch.")
+                return
+        except (OSError, UnicodeError, yaml.YAMLError) as e:
+            print(f"Warning: Could not read existing citation data from {OUTPUT_FILE}: {e}")
 
     citation_data = {"metadata": {"last_updated": today}, "papers": {}}
 
@@ -108,20 +111,33 @@ def get_scholar_citations() -> None:
                 f"Error processing publication '{pub.get('bib', {}).get('title', 'Unknown')}': {e}. This publication will be skipped."
             )
 
+    if not citation_data["papers"]:
+        print("No valid publications returned; leaving citation data unchanged.")
+        sys.exit(1)
+
     # Compare new data with existing data
     if existing_data and existing_data.get("papers") == citation_data["papers"]:
         print("No changes in citation data. Skipping file update.")
         return
 
+    # Write atomically so a failed write does not truncate the last good cache.
+    temporary = None
     try:
-        with open(OUTPUT_FILE, "w") as f:
-            yaml.dump(citation_data, f, width=1000, sort_keys=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=os.path.dirname(OUTPUT_FILE) or ".",
+            delete=False,
+        ) as f:
+            temporary = f.name
+            yaml.safe_dump(citation_data, f, width=1000, sort_keys=True)
+        os.replace(temporary, OUTPUT_FILE)
+        temporary = None
         print(f"Citation data saved to {OUTPUT_FILE}")
-    except Exception as e:
-        print(
-            f"Error writing citation data to {OUTPUT_FILE}: {e}. Please check file permissions and disk space."
-        )
+    except (OSError, yaml.YAMLError) as e:
+        print(f"Error writing citation data to {OUTPUT_FILE}: {e}")
         sys.exit(1)
+    finally:
+        if temporary is not None:
+            os.unlink(temporary)
 
 
 if __name__ == "__main__":
