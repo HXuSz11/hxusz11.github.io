@@ -63,7 +63,7 @@ permissions:
 jobs:
   deploy:
     # available images: https://github.com/actions/runner-images#available-images
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
@@ -97,6 +97,25 @@ jobs:
           pip3 install --upgrade nbconvert
           export JEKYLL_ENV=production
           bundle exec jekyll build
+      - name: Verify rendered Scholar citation snapshot
+        run: |
+          ruby -r yaml -r date -e '
+            data = YAML.safe_load_file("_data/citations.yml")
+            date = data.fetch("metadata").fetch("last_updated")
+            abort "Invalid Scholar snapshot date" unless Date.iso8601(date).iso8601 == date && Date.iso8601(date) <= Date.today
+            papers = data.fetch("papers")
+            abort "Empty or invalid citation snapshot" if papers.empty? || papers.values.any? { |paper| !(Integer === paper["citations"] && paper["citations"] >= 0) }
+            html = File.read("_site/publications/index.html")
+            abort "Snapshot date missing from publications page" unless html.include?(%(<time datetime="#{date}">))
+            abort "Scholar profile link missing from snapshot" unless html.match?(%r{class="citation-snapshot".*?https://scholar\.google\.com/citations\?user=}m)
+            badges = html.scan(%r{<a\b[^>]*citation_for_view=([^"\s&]+)[^>]*>(.*?)</a>}m).to_h
+            abort "Unexpected number of Scholar badges" unless badges.size == papers.size
+            papers.each do |id, paper|
+              badge = badges[id]
+              expected = %Q(alt="#{paper.fetch("citations")} Google Scholar citations")
+              abort "Missing or incorrect Scholar badge for #{id}" unless badge && badge.include?(expected)
+            end
+          '
       - name: Purge unused CSS 🧹
         run: |
           npm install -g purgecss
