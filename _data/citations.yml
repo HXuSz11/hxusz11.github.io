@@ -1,3 +1,5 @@
+# Google Scholar snapshot, maintained manually. Update the counts and last_updated together
+# after checking the live profile (YYYY-MM-DD, the date the counts were observed).
 metadata:
   last_updated: '2026-09-04'
 papers:
