@@ -9,7 +9,7 @@ category: research
 published: true
 ---
 
-[Paper on OpenReview](https://openreview.net/forum?id=1kI6KlrEh1) · [Code on GitHub](https://github.com/HXuSz11/ODP_ICLR2027)
+[Paper (PDF)](/assets/pdf/ODP_ICLR2027.pdf) · [OpenReview](https://openreview.net/forum?id=1kI6KlrEh1) · [Code on GitHub](https://github.com/HXuSz11/ODP_ICLR2027)
 
 **Which old classes need the most protection when a model learns new ones?** As the encoder changes, the features of some classes shift farther than others. Online Drift Projection (ODP) estimates that shift without storing images from earlier tasks.
 
