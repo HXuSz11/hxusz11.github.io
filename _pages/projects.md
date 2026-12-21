@@ -80,6 +80,15 @@ nav_order: 3
 
 <div class="projects-grid">
 
+<a class="project-card-custom" href="/projects/odp/">
+<img src="/assets/img/publication_preview/odp.png" alt="ODP assigns the largest distillation weight to the class whose prototype moves farthest.">
+<div class="project-card-body">
+<div class="project-tag">ICLR 2027</div>
+<h3>Adaptive Distillation via Online Drift Projection for Exemplar-Free Class-Incremental Learning</h3>
+<p>ODP gives more weight to old classes whose representations shift the most, without storing their images.</p>
+</div>
+</a>
+
 <a class="project-card-custom" href="/projects/0_gatf/">
 <img src="/assets/img/projects/gatf_thumb.png" alt="GATF project thumbnail">
 <div class="project-card-body">
@@ -122,15 +131,6 @@ nav_order: 3
 <div class="project-tag">PEFT-CIL</div>
 <h3>Failure-Aware Residual Adaptation for Class-Incremental Learning</h3>
 <p>Failure-localized residual correction for parameter-efficient continual learning with frozen vision backbones.</p>
-</div>
-</a>
-
-<a class="project-card-custom" href="/projects/4_odp_hidden_draft/">
-<img src="/assets/img/projects/odp_thumb.png" alt="ODP project thumbnail" loading="lazy">
-<div class="project-card-body">
-<div class="project-tag">EFCIL</div>
-<h3>Adaptive Distillation via Online Drift Projection</h3>
-<p>Class-wise drift estimation and drift-weighted distillation for exemplar-free class-incremental learning.</p>
 </div>
 </a>
 

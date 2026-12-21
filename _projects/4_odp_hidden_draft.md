@@ -1,24 +1,23 @@
 ---
 layout: page
-title: "Adaptive Distillation via Online Drift Projection"
-description: Class-adaptive preservation for exemplar-free class-incremental learning
-img: assets/img/projects/odp_thumb.png
-importance: 4
+title: "Adaptive Distillation via Online Drift Projection for Exemplar-Free Class-Incremental Learning"
+permalink: /projects/odp/
+description: Hongye Xu and Bartosz Krawczyk · ICLR 2027
+img: assets/img/publication_preview/odp.png
+importance: 0
 category: research
 published: true
 ---
 
-<p align="center">
-<img src="/assets/img/projects/odp_main.png" alt="ODP overview" style="width: 100%; max-width: 1000px; height: auto; display: block; margin: 0.5rem auto 1.5rem auto; border-radius: 8px;">
-</p>
+[Paper on OpenReview](https://openreview.net/forum?id=1kI6KlrEh1) · [Code on GitHub](https://github.com/HXuSz11/ODP_ICLR2027)
 
-This project studies heterogeneous representation drift in prototype-based exemplar-free class-incremental learning. Instead of applying uniform preservation strength to all old classes, Online Drift Projection estimates class-wise drift by projecting stored old-class prototypes into the current feature space.
+**Which old classes need the most protection when a model learns new ones?** As the encoder changes, the features of some classes shift farther than others. Online Drift Projection (ODP) estimates that shift without storing images from earlier tasks.
 
-The projected prototype displacement gives an exemplar-free drift signal for each old class. The method converts this signal into drift-weighted distillation, strengthening preservation for high-drift classes while relaxing constraints on stable classes. This class-adaptive view improves the stability-plasticity trade-off under strict exemplar-free constraints.
+<figure>
+  <img src="/assets/img/publication_preview/odp.png" alt="The orange triangle for Class 3 moves farthest, and its teal bar rises above the uniform weight of one." width="1584" height="576" style="width: 100%; height: auto;">
+  <figcaption>Each arrow connects a stored class mean to its projection. Class 3 moves the farthest, so ODP gives it the largest weight during distillation.</figcaption>
+</figure>
 
-**Highlights**
+We learn to map features in both directions by passing the same new images through the previous and current encoders. A cycle consistency loss encourages each feature to return to its starting point after a round trip. We project each stored class mean into the new feature space and give more weight to classes with larger displacements.
 
-- Introduces online drift projection for estimating class-wise representation drift.
-- Uses projected prototype displacement as an exemplar-free drift proxy.
-- Applies drift-weighted distillation to focus preservation on high-drift classes.
-- Evaluated on CIFAR-100, TinyImageNet, ImageNet-100, and CUB-200.
+**Results.** In matched experiments with one fixed seed, weighting by drift improved final accuracy over uniform distillation by 0.87 percentage points on CIFAR-100 and 1.03 points on both TinyImageNet and pretrained CUB-200.
